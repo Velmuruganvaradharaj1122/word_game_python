@@ -21,6 +21,6 @@ jobs:
           from main import evaluate_guess, load_dictionary
           assert evaluate_guess('aaaaa', 'apple').count('\033[32m') == 1
           assert evaluate_guess('aaaaa', 'apple').count('\033[33m') == 0
-          assert evaluate_guess('allee', 'apple').count('\033[33m') == 2
+          assert evaluate_guess('allee', 'apple').count('\033[33m') == 1
           assert load_dictionary('answer.txt')
           PY
