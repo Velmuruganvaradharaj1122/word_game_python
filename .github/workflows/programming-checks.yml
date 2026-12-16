@@ -1,0 +1,26 @@
+name: Programming checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [improvement/batch-quality]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test repeated letters and dictionaries
+        run: |
+          python -m py_compile main.py
+          python - <<'PY'
+          from main import evaluate_guess, load_dictionary
+          assert evaluate_guess('aaaaa', 'apple').count('\033[32m') == 1
+          assert evaluate_guess('aaaaa', 'apple').count('\033[33m') == 0
+          assert evaluate_guess('allee', 'apple').count('\033[33m') == 1
+          assert load_dictionary('answer.txt')
+          PY

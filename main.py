@@ -1,27 +1,28 @@
 
 import random
+from collections import Counter
+from pathlib import Path
 
 def load_dictionary(file_path):
-    with open(file_path) as f:
-        words = [line.strip() for line in f]
+    with open(file_path, encoding='utf-8') as f:
+        words = [word for line in f if len(word := line.strip().lower()) == 5 and word.isalpha()]
     return words
 
 def is_valid_guess(g, guesses):
     return len(g) == 5 and g in guesses
 
-def evaluate_guess(g, word): 
-    str = ""
-
-    for i in range(5):
-        if g[i] == word[i]:
-            str += "\033[32m" + g[i]
+def evaluate_guess(g, word):
+    remaining = Counter(w for x, w in zip(g, word) if x != w)
+    colors = []
+    for x, w in zip(g, word):
+        if x == w:
+            colors.append("\033[32m")
+        elif remaining[x] > 0:
+            colors.append("\033[33m")
+            remaining[x] -= 1
         else:
-            if g[i] in word:
-                str += "\033[33m" + g[i]
-            else:
-                str += "\033[0m" + g[i]
-    
-    return str + "\033[0m"
+            colors.append("\033[0m")
+    return "".join(color + letter for color, letter in zip(colors, g)) + "\033[0m"
 
 def wordle(guesses, answers):
     print("Welcome to PY_World !!! You Get 6 chances to guess a 5-letter word, To Win the Game!!!")
@@ -48,10 +49,13 @@ def wordle(guesses, answers):
     if attempts > max_attempts:
         print("Game over. The secret word was:", s_word)
 
-guesses_dictionary = "guesses.txt"
-answer_dictionary = "answer.txt"
-
-guesses = load_dictionary(guesses_dictionary)
-answer= load_dictionary(answer_dictionary)
-
-wordle(guesses, answer)
+if __name__ == "__main__":
+    root = Path(__file__).resolve().parent
+    try:
+        guesses = load_dictionary(root / "guesses.txt")
+        answers = load_dictionary(root / "answer.txt")
+        if not guesses or not answers:
+            raise ValueError("Dictionary is empty")
+        wordle(set(guesses) | set(answers), answers)
+    except (OSError, ValueError) as exc:
+        raise SystemExit(f"Unable to start game: {exc}")
